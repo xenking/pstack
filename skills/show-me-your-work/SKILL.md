@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Show me your work
 
+> OpenBot: read `../poteto-mode/openbot.md` from this skill directory before following the workflow. In the pstack source tree, read `../../docs/harness/openbot.md` instead.
+
 Keep one canonical log.
 
 ## The format

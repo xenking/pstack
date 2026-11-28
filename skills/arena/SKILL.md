@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Arena
 
+> OpenBot: read `../poteto-mode/openbot.md` from this skill directory before following the workflow. In the pstack source tree, read `../../docs/harness/openbot.md` instead.
+
 Open a todolist with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
 
 ## Phase A: Frame

@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Swarm
 
+> OpenBot: read `../poteto-mode/openbot.md` from this skill directory before following the workflow. In the pstack source tree, read `../../docs/harness/openbot.md` instead.
+
 ## Start
 
 Open a todolist with one entry per phase before launching anything.

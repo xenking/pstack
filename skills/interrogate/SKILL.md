@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Interrogate
 
+> OpenBot: read `../poteto-mode/openbot.md` from this skill directory before following the workflow. In the pstack source tree, read `../../docs/harness/openbot.md` instead.
+
 Adversaries try to break a change or a design. A finding survives only when a run proves it. Report the findings. Do not apply fixes.
 
 ## Frame

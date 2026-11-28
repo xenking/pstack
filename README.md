@@ -39,6 +39,8 @@ npx skills add backnotprop/pstack
 
 The CLI shows every skill in a list you can search. Select the skills you want, then select your agents.
 
+OpenBot bundles pstack through its managed skills. See the [OpenBot harness map](docs/harness/openbot.md) and the [Benny workflow](skills/benny-openbot/SKILL.md).
+
 ## Skills
 
 Cursor's original README is [further down this page](#pstack).
