@@ -22,12 +22,15 @@ CORRECTION = re.compile(
 VERIFY_BASH = re.compile(
     r"(justrust (test|check|clippy)|cargo (test|check|clippy|nextest)|scripts/check_|"
     r"scripts/accept-|pytest|bun test|npm (run )?test|\.test\b|go test|--socket|jcode run|"
-    r"mcp test|xcodebuild|swift test)")
-VERIFY_TOOLS = {"debug_socket", "browser", "macos_computer_use", "desktop"}
-RUNTIME_BASH = re.compile(r"(--socket|jcode run|mcp test|scripts/accept-|JCODE_HOME=|skills/verify-jcode)")
-VERIFY_SKILL_CLI = re.compile(r"skills/verify-jcode(-desktop)?/scripts/|\$V\" (launch|drive|doctor)")
+    r"mcp test|xcodebuild|swift test|-e2e|scripts/verify-|cdp-client|playwright)")
+VERIFY_TOOLS = {"debug_socket", "browser", "macos_computer_use", "desktop", "desktop_selfdev"}
+RUNTIME_BASH = re.compile(
+    r"(--socket|jcode run|mcp test|scripts/accept-|JCODE_HOME=|skills/verify-jcode|scripts/verify-[\w-]+\.py|"
+    r"[\w-]+-e2e(-[\w-]+)?\.(ts|mjs|js|py)|dev-automation/(cdp-client|cli)|playwright)")
+VERIFY_SKILL_CLI = re.compile(r"skills/verify-jcode(-desktop)?/scripts/|scripts/verify-jcode(-desktop)?\.py|\$V\" (launch|drive|doctor)")
 DETERMINISTIC_PATH = re.compile(r"(scripts/check_|/tests?/|_test\.|\.test\b|test_|lint|clippy\.toml|\.github/workflows|/hooks/)")
 DESCRIPTIVE_PATH = re.compile(r"(AGENTS\.md|CLAUDE\.md|SKILL\.md|/skills/|\.mdc?$)")
+SCRATCH_PATH = re.compile(r"(/\.jcode/scratch/|/\.config/|/\.agents/|^/tmp/|/var/folders/)")
 PRINCIPLE_READ = re.compile(r"principle-([a-z0-9-]+)/SKILL\.md")
 PLAYBOOK_READ = re.compile(r"playbooks/([a-z0-9-]+)\.md")
 SYNTHETIC_TURN = re.compile(
@@ -155,6 +158,7 @@ def analyze(path, d, kind):
                     if name in ("edit", "write", "apply_patch"):
                         fp = inp.get("file_path", "") or inp.get("patch_text", "")[:2000]
                         for f in re.findall(r"(?:\*\*\* (?:Update|Add) File: |^)(\S+)", fp, re.M)[:5] or [fp]:
+                            if SCRATCH_PATH.search(f): continue
                             if DETERMINISTIC_PATH.search(f): edits_det += 1
                             elif DESCRIPTIVE_PATH.search(f): edits_desc += 1
                             else: edits_other += 1
