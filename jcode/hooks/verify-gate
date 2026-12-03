@@ -15,34 +15,72 @@ printf '%s' "$STRIPPED" | grep -qE '(^|[;&|(]|\n)[[:space:]]*git([[:space:]]+-C[
 [ -e "$SKIP" ] && exit 0
 block() { echo "BLOCKED by verify-gate: $1" >&2; exit 2; }
 
+# Each run.json is read by one jq process and the drive/proof checks by one more,
+# in parallel; a head is then checked with one git diff, in parallel. The result
+# only asks whether some receipt covers the push, so evaluation order is free.
+vg_drive_ok() {
+  local f=("$1"/drive-*.json)
+  [ -e "${f[0]}" ] && jq -se 'map(select(.status=="passed")) | length > 0' "${f[@]}" >/dev/null 2>&1
+}
+vg_proof_ok() {
+  local f=("$1"/*-proof.json)
+  [ -e "${f[0]}" ] && jq -se 'map(select(.passed==true)) | length > 0' "${f[@]}" >/dev/null 2>&1
+}
+vg_run_heads() {
+  local run=$1 dir out line h="" s="" 
+  dir=${run%/*}
+  # H lines exist only when cleaned == true; S lines only when phase == "cleaned".
+  out=$(jq -r --arg t "$VG_TOP" --arg r "$VG_PTOP" '
+    (if .cleaned == true then ("H " + (.repo_head // "")) else empty end),
+    (if .phase == "cleaned" then (.sources | to_entries[] | select(.key == $t or .key == $r or (.key|sub("^/private";"")) == ($t|sub("^/private";""))) | "S " + (.value.head // "")) else empty end)' \
+    "$run" 2>/dev/null)
+  while IFS= read -r line; do
+    case $line in
+      "H "*) h="$h${line#H }"$'\n' ;;
+      "S "*) s="$s${line#S }"$'\n' ;;
+    esac
+  done <<< "$out"
+  if [ -n "$h" ] && vg_drive_ok "$dir"; then printf '%s' "$h"; fi
+  if [ -n "$s" ] && vg_proof_ok "$dir"; then printf '%s' "$s"; fi
+  return 0
+}
+vg_head_covers() {
+  local h=$1
+  [ -n "$h" ] || return 0
+  # A commit absent from this repo is simply absent: no lazy fetch from the
+  # remote (a Desktop push would otherwise fetch every jcode receipt head).
+  GIT_NO_LAZY_FETCH=1 git -C "$VG_REPO" cat-file -e "$h^{commit}" 2>/dev/null || return 0
+  # shellcheck disable=SC2086
+  git -C "$VG_REPO" diff --quiet "$h^{commit}" HEAD -- $VG_FILES 2>/dev/null && echo ok
+  return 0
+}
+export -f vg_drive_ok vg_proof_ok vg_run_heads vg_head_covers
 receipt_covers() {
-  local top=$1 repo=$2 files=$3 run dir h heads physical_top r checked=$'\n'
+  local top=$1 repo=$2 files=$3 physical_top heads runs r
+  local -a roots=()
   physical_top=$(cd "$top" && pwd -P)
-  while IFS= read -r run; do
-    dir=${run%/*}
-    heads=""
-    if jq -e '.cleaned == true' "$run" >/dev/null 2>&1 \
-      && cat "$dir"/drive-*.json 2>/dev/null | jq -se 'map(select(.status=="passed")) | length > 0' >/dev/null 2>&1; then
-      heads=$(jq -r '.repo_head // empty' "$run")
-    fi
-    if jq -e '.phase == "cleaned"' "$run" >/dev/null 2>&1 \
-      && cat "$dir"/*-proof.json 2>/dev/null | jq -se 'map(select(.passed==true)) | length > 0' >/dev/null 2>&1; then
-      heads+=$'\n'$(jq -r --arg t "$top" --arg r "$physical_top" '.sources | to_entries[] | select(.key == $t or .key == $r or (.key|sub("^/private";"")) == ($t|sub("^/private";""))) | .value.head // empty' "$run")
-    fi
-    for h in $heads; do
-      [[ $checked == *$'\n'"$h"$'\n'* ]] && continue
-      checked+="$h"$'\n'
-      git -C "$repo" cat-file -e "$h^{commit}" 2>/dev/null || continue
-      # shellcheck disable=SC2086
-      git -C "$repo" diff --quiet "$h" HEAD -- $files && return 0
-    done
-  done < <(
-    local -a runs=()
-    IFS=:
-    for r in $ROOTS; do runs+=("$r"/*/run.json); done
-    ls -1dt "${runs[@]}" "$top"/target/*/run.json 2>/dev/null
-  )
-  return 1
+  export VG_TOP=$top VG_PTOP=$physical_top VG_REPO=$repo VG_FILES=$files
+  local jobs; jobs=$(sysctl -n hw.ncpu 2>/dev/null || echo 4)
+  IFS=:
+  for r in $ROOTS; do roots+=("$r"); done
+  unset IFS
+  roots+=("$top/target")
+  # Same set as the old "$root"/*/run.json and "$top"/target/*/run.json globs
+  # (dot-named entries skipped), listed without one stat per glob pass.
+  runs=$(python3 -c '
+import os, sys
+for root in sys.argv[1:]:
+    try:
+        for name in os.listdir(root):
+            if name.startswith("."): continue
+            p = os.path.join(root, name, "run.json")
+            if os.path.exists(p): print(p)
+    except OSError:
+        pass
+' "${roots[@]}")
+  heads=$(printf '%s\n' "$runs" | xargs -P "$jobs" -I{} bash -c 'vg_run_heads "$1"' _ {} 2>/dev/null | sort -u)
+  [ -n "$heads" ] || return 1
+  printf '%s\n' "$heads" | xargs -P "$jobs" -I{} bash -c 'vg_head_covers "$1"' _ {} 2>/dev/null | grep -q ok
 }
 
 dir="${JCODE_HOOK_CWD:-$PWD}"
