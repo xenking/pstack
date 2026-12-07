@@ -15,12 +15,11 @@ skill() { mkdir -p "$1/skills/$2"; printf -- '---\nname: %s\ndescription: d\n---
 U=$T/up; git init -q -b main $U; skill $U alpha; skill $U tdd
 gc $U add -A; gc $U commit -qm base
 P=$T/pstack; git clone -q $U $P; g $P checkout -qb jcode
-mkdir -p $P/docs/harness $P/jcode/hooks; echo adapter > $P/docs/harness/jcode.md; echo hook > $P/jcode/hooks/h
+mkdir -p $P/docs/harness; echo adapter > $P/docs/harness/jcode.md
 gc $P add -A; gc $P commit -qm adapter
 git -C $P config user.name t; git -C $P config user.email t@t; git -C $P config commit.gpgsign false
 D=$T/skills; mkdir -p $D/mine; echo keep > $D/mine/SKILL.md
-H=$T/hooks; mkdir -p $H; echo hook > $H/h
-export PSTACK_DIR=$P PSTACK_DEST=$D PSTACK_HOOKS_DIR=$H PSTACK_NO_PUSH=1 PSTACK_MODELS=$T/none
+export PSTACK_DIR=$P PSTACK_DEST=$D PSTACK_NO_PUSH=1 PSTACK_MODELS=$T/none
 run() { "$S" "$@" > $T/out 2>&1; echo $?; }
 
 [[ $(run) == 0 && -f $D/alpha/SKILL.md && -f $D/tdd-bugfix/SKILL.md && ! -e $D/tdd ]] && ok "installs and renames colliding skill" || no "install"
@@ -51,7 +50,7 @@ git -C $U rm -qr skills/broken; gc $U commit -qm unbreak
 echo dirty > $P/x; [[ $(run) == 1 ]] && grep -q "uncommitted" $T/out && ok "refuses a dirty checkout" || no "dirty"; rm $P/x
 g $P checkout -q main; [[ $(run) == 1 ]] && grep -q "not on branch jcode" $T/out && ok "refuses wrong branch" || no "branch"; g $P checkout -q jcode
 
-echo changed > $H/h; run >/dev/null; grep -q "hook drift vs ~/.jcode/hooks: h" $T/out && ok "reports hook drift" || no "drift"
+run >/dev/null; grep -q "hook" $T/out && no "no hook reporting" || ok "no hook reporting"
 
 C=$T/config.toml M=$T/models.md
 printf '[agents]\nswarm_model_allowlist = [\n  "openai:new",\n]\nswarm_effort_caps = { "openai:old" = "high" }\nswarm_pool = { "claude:opus" = ["high"] }\n[other]\nx = ["openai:old"]\n' > $C

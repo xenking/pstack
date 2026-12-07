@@ -11,12 +11,11 @@
 # - a merge conflict is aborted, nothing is installed, exit 2
 # - skills are staged and validated before ~/.jcode/skills changes
 # - only skills carrying the .pstack-upstream marker are ever replaced/removed
-# Env overrides (tests): PSTACK_DIR, PSTACK_DEST, PSTACK_HOOKS_DIR, PSTACK_NO_PUSH.
+# Env overrides (tests): PSTACK_DIR, PSTACK_DEST, PSTACK_NO_PUSH, PSTACK_MODELS, PSTACK_JCODE_CONFIG.
 set -euo pipefail
 
 PSTACK="${PSTACK_DIR:-$HOME/.jcode/pstack}"
 DEST="${PSTACK_DEST:-$HOME/.jcode/skills}"
-HOOKS="${PSTACK_HOOKS_DIR:-$HOME/.jcode/hooks}"
 ADAPTER="$PSTACK/docs/harness/jcode.md"
 MARK=".pstack-upstream"
 PULL=0 PUSH=0 NOTIFY=0
@@ -103,15 +102,6 @@ for d in "$DEST"/*/; do
   rm -rf "$d"; removed+=("$t")
 done
 
-# Hooks in the repo are the published copy of ~/.jcode/hooks. Report drift.
-drift=()
-if [[ -d "$PSTACK/jcode/hooks" && -d "$HOOKS" ]]; then
-  for f in "$PSTACK"/jcode/hooks/*; do
-    b=$(basename "$f")
-    cmp -s "$f" "$HOOKS/$b" || drift+=("$b")
-  done
-fi
-
 # Every role model must be spawnable. A pool change silently breaks each role
 # that still names a retired model, so name them.
 MODELS="${PSTACK_MODELS:-$HOME/.agents/pstack-models.md}"
@@ -163,7 +153,6 @@ summary="${rev:0:12}"
 (( ${#changed[@]} )) && summary+=" changed: ${changed[*]}"
 (( ${#removed[@]} )) && summary+=" removed: ${removed[*]}"
 (( ${#skipped[@]} )) && summary+=" skipped (not pstack-managed): ${skipped[*]}"
-(( ${#drift[@]} )) && summary+=" hook drift vs ~/.jcode/hooks: ${drift[*]}"
 (( ${#model_drift[@]} )) && summary+=" model drift vs swarm pool: ${model_drift[*]}"
 log "pstack $summary synced into $DEST"
-if (( ${#added[@]} + ${#changed[@]} + ${#removed[@]} + ${#drift[@]} + ${#model_drift[@]} )); then notify "$summary"; fi
+if (( ${#added[@]} + ${#changed[@]} + ${#removed[@]} + ${#model_drift[@]} )); then notify "$summary"; fi
