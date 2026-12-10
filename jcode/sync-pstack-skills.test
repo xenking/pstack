@@ -55,8 +55,9 @@ run >/dev/null; grep -q "hook" $T/out && no "no hook reporting" || ok "no hook r
 mkdir -p $P/skills/poteto-mode $P/jcode; printf -- '---\nname: poteto-mode\ndescription: d\n---\nintro\n\n## Principles\n\nrules\n' > $P/skills/poteto-mode/SKILL.md
 gc $P add -A; gc $P commit -qm mode
 [[ $(run) == 1 ]] && grep -q "poteto-mode-suggest.md" $T/out && [[ ! -e $D/poteto-mode ]] && ok "missing suggest section aborts before install" || no "suggest missing"
-printf '## Suggesting skills (jcode)\n\noffer\n' > $P/jcode/poteto-mode-suggest.md; gc $P add -A; gc $P commit -qm suggest
+printf 'suggests: alpha, beta\n\n## Suggesting skills (jcode)\n\noffer\n' > $P/jcode/poteto-mode-suggest.md; gc $P add -A; gc $P commit -qm suggest
 [[ $(run) == 0 ]] && [[ $(grep -n -e '^## Suggesting skills (jcode)$' -e '^## Principles$' $D/poteto-mode/SKILL.md | cut -d: -f2 | tr '\n' '|') == '## Suggesting skills (jcode)|## Principles|' ]] && ! grep -q Suggesting $P/skills/poteto-mode/SKILL.md && ok "suggest section lands before Principles in the installed copy only" || no "suggest inject"
+[[ $(sed -n 4p $D/poteto-mode/SKILL.md) == 'suggests: alpha, beta' && $(sed -n 5p $D/poteto-mode/SKILL.md) == '---' && $(grep -c '^suggests:' $D/poteto-mode/SKILL.md) == 1 ]] && ok "suggests line lands once, inside the frontmatter" || no "suggests frontmatter"
 run >/dev/null; grep -qE "added|changed" $T/out && no "suggest inject is idempotent" || ok "suggest inject is idempotent"
 
 C=$T/config.toml M=$T/models.md

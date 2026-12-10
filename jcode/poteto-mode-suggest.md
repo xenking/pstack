@@ -1,3 +1,5 @@
+suggests: architect, arena, swarm, interrogate, how, why, blast-radius, tdd-bugfix, no-comments, unslop, technical-writing, benchmark-checklist, show-me-your-work, in-your-own-words, sharpen, reframe, figure-it-out, recall, ketchup, teach-work, reflect, correct, no-prose, automate-me, statechart, create-verification-skill, create-formal-verification-skill, maintain-verification-skill, maintain-formal-verification-skill
+
 ## Suggesting skills (jcode)
 
 The operator does not invoke most pstack skills by name. You pick them. This section is added by the jcode sync and holds for every turn under this mode.

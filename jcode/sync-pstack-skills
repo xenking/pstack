@@ -78,9 +78,15 @@ for src in "$PSTACK"/skills/*/; do
   # suggesting skills go into it here. The upstream file stays unedited.
   if [[ $name == poteto-mode ]]; then
     [[ -f "$SUGGEST" ]] || fail "missing $SUGGEST"
+    # First line of the file is the frontmatter `suggests:` value the native
+    # suggestion judge reads. The rest is the section for the model.
+    suggests=$(head -1 "$SUGGEST")
+    [[ $suggests == "suggests: "* ]] || fail "$SUGGEST must start with a 'suggests: ' line"
     grep -qx '## Principles' "$md" || fail "poteto-mode has no '## Principles' heading to anchor the suggest section"
-    awk -v s="$SUGGEST" '
-      $0=="## Principles" && !done {while ((getline line < s) > 0) print line; print ""; done=1}
+    awk -v s="$SUGGEST" -v fmline="$suggests" '
+      NR==1 {print; next}
+      !fmdone && $0=="---" {print fmline; print; fmdone=1; next}
+      $0=="## Principles" && !done {n=0; while ((getline line < s) > 0) if (++n > 2) print line; print ""; done=1}
       {print}' "$md" > "$md.tmp" && mv "$md.tmp" "$md"
   fi
   for k in tdd teach; do
