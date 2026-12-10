@@ -52,6 +52,13 @@ g $P checkout -q main; [[ $(run) == 1 ]] && grep -q "not on branch jcode" $T/out
 
 run >/dev/null; grep -q "hook" $T/out && no "no hook reporting" || ok "no hook reporting"
 
+mkdir -p $P/skills/poteto-mode $P/jcode; printf -- '---\nname: poteto-mode\ndescription: d\n---\nintro\n\n## Principles\n\nrules\n' > $P/skills/poteto-mode/SKILL.md
+gc $P add -A; gc $P commit -qm mode
+[[ $(run) == 1 ]] && grep -q "poteto-mode-suggest.md" $T/out && [[ ! -e $D/poteto-mode ]] && ok "missing suggest section aborts before install" || no "suggest missing"
+printf '## Suggesting skills (jcode)\n\noffer\n' > $P/jcode/poteto-mode-suggest.md; gc $P add -A; gc $P commit -qm suggest
+[[ $(run) == 0 ]] && [[ $(grep -n -e '^## Suggesting skills (jcode)$' -e '^## Principles$' $D/poteto-mode/SKILL.md | cut -d: -f2 | tr '\n' '|') == '## Suggesting skills (jcode)|## Principles|' ]] && ! grep -q Suggesting $P/skills/poteto-mode/SKILL.md && ok "suggest section lands before Principles in the installed copy only" || no "suggest inject"
+run >/dev/null; grep -qE "added|changed" $T/out && no "suggest inject is idempotent" || ok "suggest inject is idempotent"
+
 C=$T/config.toml M=$T/models.md
 printf '[agents]\nswarm_model_allowlist = [\n  "openai:new",\n]\nswarm_effort_caps = { "openai:old" = "high" }\nswarm_pool = { "claude:opus" = ["high"] }\n[other]\nx = ["openai:old"]\n' > $C
 printf '# defaults: 3\nbug-fix: openai:old xhigh\njudgment and prose: inherit-parent\narena runners: claude:opus high, openai:new high\n' > $M

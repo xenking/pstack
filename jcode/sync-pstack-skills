@@ -17,6 +17,7 @@ set -euo pipefail
 PSTACK="${PSTACK_DIR:-$HOME/.jcode/pstack}"
 DEST="${PSTACK_DEST:-$HOME/.jcode/skills}"
 ADAPTER="$PSTACK/docs/harness/jcode.md"
+SUGGEST="$PSTACK/jcode/poteto-mode-suggest.md"
 MARK=".pstack-upstream"
 PULL=0 PUSH=0 NOTIFY=0
 for a in "$@"; do
@@ -73,6 +74,15 @@ for src in "$PSTACK"/skills/*/; do
     NR==1 && $0=="---" {fm=1; print; next}
     fm && $0=="---" {print; print ""; print "> jcode: read `" a "` first. It maps Cursor tools, subagents, models and paths to jcode."; fm=0; next}
     {print}' "$md" > "$md.tmp" && mv "$md.tmp" "$md"
+  # poteto-mode is re-sent every turn while pinned, so the jcode-only rules for
+  # suggesting skills go into it here. The upstream file stays unedited.
+  if [[ $name == poteto-mode ]]; then
+    [[ -f "$SUGGEST" ]] || fail "missing $SUGGEST"
+    grep -qx '## Principles' "$md" || fail "poteto-mode has no '## Principles' heading to anchor the suggest section"
+    awk -v s="$SUGGEST" '
+      $0=="## Principles" && !done {while ((getline line < s) > 0) print line; print ""; done=1}
+      {print}' "$md" > "$md.tmp" && mv "$md.tmp" "$md"
+  fi
   for k in tdd teach; do
     { grep -rl "\.\./$k/SKILL.md" "$dst" 2>/dev/null || true; } | while read -r f; do
       sed -i '' "s#\.\./$k/SKILL.md#../$(rename $k)/SKILL.md#g" "$f"
