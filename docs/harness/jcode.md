@@ -1,6 +1,6 @@
 # pstack in jcode
 
-pstack skills use Cursor names. In jcode, read this file once per session, then map each Cursor name with the tables below. `<pstack>` is `~/.jcode/pstack`. Skills are symlinked into `~/.jcode/skills/<name>`, so `/name` and the `skill` tool both resolve them. If a Cursor field has no row, drop it and say so.
+pstack skills use Cursor names. In jcode, read this file once per session, then map each Cursor name with the tables below. `<pstack>` is `~/.jcode/pstack`. Skills are symlinked into `~/.jcode/skills/<name>`, so `/name` and the `skill` tool both resolve them. If a Cursor field has no row, drop it and say so. These mappings replace the **Harness** section of `poteto-mode`.
 
 ## Tools
 

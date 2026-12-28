@@ -103,8 +103,6 @@ You own every subagent's work. Review the diff and write your own summary. A sec
 
 pstack was written for Cursor. In another harness (Claude Code, Codex, Pi, OpenCode, Antigravity, and others), read Cursor-specific instructions in this skill, its playbooks, and the routed skills through these mappings. If you can't tell which harness you are, check which of the paths below exist.
 
-**jcode.** If you run in jcode (you have the `swarm`, `todo`, and `selfdev` or `ask` tools), read `~/.jcode/pstack/docs/harness/jcode.md` before anything else. Its mappings replace every bullet below.
-
 - **Subagents.** `Task` means your subagent tool: `Agent` in Claude Code (`subagent_type: general-purpose`), `task` in OpenCode (`subagent_type: general`), `spawn_agent` in Codex, `invoke_subagent` in Antigravity (`TypeName: "self"` for code, `"research"` for read-only). See `docs/harness/antigravity.md` for Antigravity tier, tool, and path mappings. Drop parameters your tool doesn't have. `environment: "cloud"` means a Cursor cloud agent. Elsewhere, run that agent locally in its own worktree. If your harness has no subagent tool, as in Pi without an extension, do each delegated step yourself, one after another.
 - **`poteto-agent`.** Where it isn't registered as a subagent, spawn a general subagent whose prompt starts with: "Read <this file's absolute path> in full, including its Principles section, before any work." Then give the task.
 - **Model settings.** Cursor loads `~/.cursor/rules/pstack-models.mdc` and Claude Code loads `~/.claude/rules/pstack-models.md` automatically. Elsewhere, `/setup-pstack` writes `~/.agents/pstack-models.md`. Read it at task start if it exists.
