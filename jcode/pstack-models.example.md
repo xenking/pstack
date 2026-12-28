@@ -10,11 +10,11 @@ bug-fix: openai:gpt-6.2-sol high
 perf-issue: openai:gpt-6.2-sol high
 hillclimb: openai:gpt-6.2-sol high
 judgment and prose: inherit-parent
-hardest tasks: claude:claude-opus-5-5 xhigh
+hardest tasks: claude:claude-opus-5-6 xhigh
 reflect tooling: openai:gpt-6.1-terra high
 reflect judgment, divergent, synthesizer: openai:gpt-6.2-sol high
-arena runners: claude:claude-opus-5-5 high, openai:gpt-6.2-sol high, opencode-go:deepseek-v4-pro high
-arena cross-judge pool: claude:claude-opus-5-5 high, openai:gpt-6.2-sol high
+arena runners: claude:claude-opus-5-6 high, openai:gpt-6.2-sol high, opencode-go:deepseek-v4.1-flash high
+arena cross-judge pool: claude:claude-opus-5-6 high, openai:gpt-6.2-sol high
 swarm workers: openai:gpt-6.1-terra high
-architect runners: claude:claude-opus-5-5 high, openai:gpt-6.2-sol high, opencode-go:deepseek-v4-pro high
-interrogate reviewers: claude:claude-opus-5-5 high, openai:gpt-6.2-sol high, opencode-go:deepseek-v4-pro high
+architect runners: claude:claude-opus-5-6 high, openai:gpt-6.2-sol high, opencode-go:deepseek-v4.1-flash high
+interrogate reviewers: claude:claude-opus-5-6 high, openai:gpt-6.2-sol high, opencode-go:deepseek-v4.1-flash high
